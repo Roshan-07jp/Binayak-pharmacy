@@ -19,10 +19,10 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <NotificationProvider>
-            <ToastProvider>
-              <SafeAreaProvider>
+        <SafeAreaProvider>
+          <AuthProvider>
+            <NotificationProvider>
+              <ToastProvider>
                 <GestureHandlerRootView style={styles.root}>
                   <KeyboardProvider>
                     <NavigationContainer>
@@ -31,10 +31,10 @@ export default function App() {
                     <StatusBar style="auto" />
                   </KeyboardProvider>
                 </GestureHandlerRootView>
-              </SafeAreaProvider>
-            </ToastProvider>
-          </NotificationProvider>
-        </AuthProvider>
+              </ToastProvider>
+            </NotificationProvider>
+          </AuthProvider>
+        </SafeAreaProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );
