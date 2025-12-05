@@ -8,6 +8,18 @@ Binayak Pharmacy is a full-featured pharmacy management application designed for
 
 ## Recent Changes (December 2024)
 
+### Critical Fixes
+- **Web Bundling Error** - Fixed react-native-pager-view incompatibility with web platform using platform-specific file extensions (.web.tsx/.native.tsx)
+- **LSP Type Errors** - Fixed type errors in DashboardScreen, InventoryScreen, and storage.ts
+- **Platform-Specific Components** - Created PagerWrapper.web.tsx (ScrollView-based) and PagerWrapper.native.tsx (PagerView)
+
+### Role-Based Access Control
+- **PermissionGuard Component** - Screen-level access control wrapper component
+- **RoleGuard Component** - Role-based UI element visibility
+- **FeatureGuard Component** - Feature-specific access control
+- **Enhanced DrawerMenu** - Permission-based menu filtering with useRoleCheck hook
+- **Permission Definitions** - 18 permissions across 6 role levels (owner, admin, manager, pharmacist, cashier, viewer)
+
 ### Security Updates
 - **Firebase Configuration** - Moved API keys to environment variables (EXPO_PUBLIC_FIREBASE_API_KEY)
 - **AI Endpoints** - All 11 AI endpoints protected with authenticateToken middleware

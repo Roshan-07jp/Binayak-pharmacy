@@ -4,8 +4,8 @@ import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import PagerView from "react-native-pager-view";
 
+import { PagerWrapper, PagerWrapperRef } from "@/components/PagerWrapper";
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
@@ -46,7 +46,7 @@ export default function OnboardingScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const pagerRef = useRef<PagerView>(null);
+  const pagerRef = useRef<PagerWrapperRef>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
@@ -91,7 +91,7 @@ export default function OnboardingScreen() {
           )}
         </View>
 
-        <PagerView
+        <PagerWrapper
           ref={pagerRef}
           style={styles.pager}
           initialPage={0}
@@ -108,7 +108,7 @@ export default function OnboardingScreen() {
               </ThemedText>
             </View>
           ))}
-        </PagerView>
+        </PagerWrapper>
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
           <View style={styles.pagination}>

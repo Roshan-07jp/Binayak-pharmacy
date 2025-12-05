@@ -32,6 +32,11 @@ interface Medicine {
 
 type FilterType = "all" | "low_stock" | "expiring";
 
+interface LowStockItem {
+  id: string;
+  [key: string]: unknown;
+}
+
 export default function InventoryScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -44,7 +49,7 @@ export default function InventoryScreen() {
     queryKey: ["/api/medicines", searchQuery ? `?search=${searchQuery}` : ""],
   });
 
-  const { data: lowStockItems = [] } = useQuery({
+  const { data: lowStockItems = [] } = useQuery<LowStockItem[]>({
     queryKey: ["/api/medicines/low-stock"],
   });
 

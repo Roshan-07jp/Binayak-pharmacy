@@ -20,6 +20,16 @@ import { DrawerMenu } from "@/components/DrawerMenu";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+interface DashboardStats {
+  todaySales?: { total_revenue?: number; total_bills?: number };
+  weeklySales?: number;
+  monthlySales?: number;
+  lowStockCount?: number;
+  expiringCount?: number;
+  totalMedicines?: number;
+  totalSuppliers?: number;
+}
+
 export default function DashboardScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -28,7 +38,7 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const [drawerVisible, setDrawerVisible] = useState(false);
 
-  const { data: stats, isLoading, refetch } = useQuery({
+  const { data: stats, isLoading, refetch } = useQuery<DashboardStats>({
     queryKey: ["/api/dashboard/stats"],
   });
 

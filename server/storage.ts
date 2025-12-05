@@ -516,8 +516,8 @@ export class DatabaseStorage implements IStorage {
         id: m.id,
         type: "medicine",
         title: m.name,
-        subtitle: m.brand || m.genericName,
-        metadata: `MRP: Rs ${m.mrp}`,
+        subtitle: m.brand || m.genericName || "",
+        metadata: m.strength || "",
       })));
     }
 
@@ -549,8 +549,8 @@ export class DatabaseStorage implements IStorage {
         id: s.id,
         type: "supplier",
         title: s.name,
-        subtitle: s.phone || s.email,
-        metadata: s.city || "",
+        subtitle: s.phone || s.email || "",
+        metadata: s.address || "",
       })));
     }
 

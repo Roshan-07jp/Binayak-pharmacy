@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Pressable, Modal, ScrollView, Linking } from "react-native";
+import { View, StyleSheet, Pressable, Modal, ScrollView, Linking, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -9,6 +9,7 @@ import { BlurView } from "expo-blur";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
+import { useRoleCheck, Permission } from "@/hooks/usePermissions";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -19,23 +20,53 @@ interface DrawerMenuProps {
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+interface MenuItem {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  screen: keyof RootStackParamList;
+  permission?: Permission;
+  section?: string;
+}
+
 export function DrawerMenu({ visible, onClose }: DrawerMenuProps) {
   const { theme, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
+  const { hasPermission, canManageUsers, canViewReports, canAccessAI, isOwner, isManager } = useRoleCheck();
 
-  const menuItems = [
-    { icon: "truck" as const, label: "Suppliers", screen: "SupplierList" as const },
-    { icon: "alert-triangle" as const, label: "Low Stock", screen: "LowStock" as const },
-    { icon: "clock" as const, label: "Expiry Management", screen: "ExpiryManagement" as const },
-    { icon: "users" as const, label: "User Management", screen: "UserManagement" as const, ownerOnly: true },
-    { icon: "file-text" as const, label: "Audit Log", screen: "AuditLog" as const },
-    { icon: "help-circle" as const, label: "Help & FAQ", screen: "Help" as const },
-    { icon: "info" as const, label: "About", screen: "About" as const },
+  const menuItems: MenuItem[] = [
+    { icon: "truck", label: "Suppliers", screen: "SupplierList", permission: "manage_suppliers", section: "Inventory" },
+    { icon: "folder", label: "Categories", screen: "Categories", permission: "manage_categories", section: "Inventory" },
+    { icon: "alert-triangle", label: "Low Stock", screen: "LowStock", permission: "view_inventory", section: "Inventory" },
+    { icon: "clock", label: "Expiry Management", screen: "ExpiryManagement", permission: "view_inventory", section: "Inventory" },
+    { icon: "shopping-bag", label: "Purchase Orders", screen: "PurchaseOrders", permission: "approve_purchases", section: "Inventory" },
+    { icon: "users", label: "Customers", screen: "Customers", permission: "view_sales", section: "Sales" },
+    { icon: "bar-chart-2", label: "Analytics", screen: "Analytics", permission: "view_analytics", section: "Reports" },
+    { icon: "file-text", label: "Reports", screen: "Reports", permission: "view_reports", section: "Reports" },
+    { icon: "users", label: "User Management", screen: "UserManagement", permission: "manage_users", section: "Admin" },
+    { icon: "activity", label: "Audit Log", screen: "AuditLog", permission: "view_audit_log", section: "Admin" },
+    { icon: "database", label: "Backup & Restore", screen: "BackupRestore", permission: "backup_data", section: "Admin" },
+    { icon: "cpu", label: "AI Assistant", screen: "AIChat", permission: "access_ai_features", section: "AI Features" },
+    { icon: "zap", label: "AI Insights", screen: "AIInsights", permission: "access_ai_features", section: "AI Features" },
+    { icon: "help-circle", label: "Help & FAQ", screen: "Help", section: "Support" },
+    { icon: "info", label: "About", screen: "About", section: "Support" },
   ];
 
-  const handleNavigate = (screen: keyof RootStackParamList) => {
+  const filteredItems = menuItems.filter(item => {
+    if (!item.permission) return true;
+    return hasPermission(item.permission);
+  });
+
+  const handleNavigate = (screen: keyof RootStackParamList, permission?: Permission) => {
+    if (permission && !hasPermission(permission)) {
+      Alert.alert(
+        "Access Denied",
+        "You don't have permission to access this feature. Please contact your administrator.",
+        [{ text: "OK" }]
+      );
+      return;
+    }
     onClose();
     navigation.navigate(screen as any);
   };
@@ -71,20 +102,17 @@ export function DrawerMenu({ visible, onClose }: DrawerMenuProps) {
         </View>
 
         <ScrollView style={styles.menuList} contentContainerStyle={{ paddingBottom: insets.bottom + Spacing.xl }}>
-          {menuItems.map((item, index) => {
-            if (item.ownerOnly && user?.role !== "owner") return null;
-            return (
-              <Pressable
-                key={index}
-                style={[styles.menuItem, { backgroundColor: theme.backgroundDefault }]}
-                onPress={() => handleNavigate(item.screen)}
-              >
-                <Feather name={item.icon} size={20} color={theme.primary} />
-                <ThemedText style={styles.menuLabel}>{item.label}</ThemedText>
-                <Feather name="chevron-right" size={20} color={theme.textSecondary} />
-              </Pressable>
-            );
-          })}
+          {filteredItems.map((item, index) => (
+            <Pressable
+              key={index}
+              style={[styles.menuItem, { backgroundColor: theme.backgroundDefault }]}
+              onPress={() => handleNavigate(item.screen, item.permission)}
+            >
+              <Feather name={item.icon} size={20} color={theme.primary} />
+              <ThemedText style={styles.menuLabel}>{item.label}</ThemedText>
+              <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+            </Pressable>
+          ))}
 
           <View style={[styles.divider, { backgroundColor: theme.divider }]} />
 
